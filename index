@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pharmacy Indent Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-in { animation: fadeIn 0.2s ease-out forwards; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            const icons = {
+                hospital: <path d="M18 22V8a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14m0 0h12m-12 0H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2m-9-14h4m-4 4h4m-4 4h4" />,
+                chevronDown: <path d="m6 9 6 6 6-6" />,
+                refresh: <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8m0 0V2m0 6h-6m6 4a9 9 0 1 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16m0 0v6m0-6h6" />,
+                search: <React.Fragment><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></React.Fragment>,
+                clock: <React.Fragment><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></React.Fragment>,
+                plus: <path d="M12 5v14M5 12h14" />,
+                list: <React.Fragment><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></React.Fragment>,
+                settings: <React.Fragment><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></React.Fragment>,
+                trash: <React.Fragment><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></React.Fragment>,
+                user: <React.Fragment><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></React.Fragment>,
+                note: <React.Fragment><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z" /><path d="M15 3v5h5" /><path d="M7 11h10" /><path d="M7 15h10" /></React.Fragment>,
+                check: <path d="M20 6 9 17l-5-5" />,
+                clean: <path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z" />,
+                alert: <React.Fragment><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></React.Fragment>
+            };
+
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    {icons[name]}
+                </svg>
+            );
+        };
+
+        const INITIAL_UNITS = {
+            "Farmasi Satelit 1": ["Floor Stock", "Troli Ubat", "Ubat Tambahan"],
+            "Farmasi Satelit 2": ["Floor Stock", "Troli Ubat", "Ubat Tambahan"],
+            "Farmasi Pengeluaran": ["Galenikal & Losyen", "Special Drip"],
+            "Farmasi Stor Pukal 3": ["IV Drip"],
+            "Farmasi Kecemasan": ["Ubat Urgent (AOH)"]
+        };
+
+        const formatDateTime = (isoString) => {
+            if (!isoString) return "";
+            const date = new Date(isoString);
+            const time = date.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const dayMonth = date.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit' });
+            return `${dayMonth} | ${time}`;
+        };
+
+        const getUnitColor = (unitName) => {
+            const colors = ['text-blue-600', 'text-emerald-600', 'text-purple-600', 'text-pink-600', 'text-orange-600', 'text-cyan-600', 'text-indigo-600', 'text-rose-600'];
+            let hash = 0;
+            for (let i = 0; i < unitName.length; i++) hash = unitName.charCodeAt(i) + ((hash << 5) - hash);
+            return colors[Math.abs(hash) % colors.length];
+        };
+
+        const App = () => {
+            const [indents, setIndents] = useState(() => JSON.parse(localStorage.getItem('pharmacy_app_v2') || '[]'));
+            const [unitSettings, setUnitSettings] = useState(() => JSON.parse(localStorage.getItem('pharmacy_units_v2') || JSON.stringify(INITIAL_UNITS)));
+            const [currentUnitFilter, setCurrentUnitFilter] = useState('SEMUA UNIT');
+            const [entryUnit, setEntryUnit] = useState(() => Object.keys(JSON.parse(localStorage.getItem('pharmacy_units_v2') || JSON.stringify(INITIAL_UNITS)))[0]);
+            
+            const [activeTab, setActiveTab] = useState('tracker');
+            const [searchQuery, setSearchQuery] = useState('');
+            const [showUnitSelector, setShowUnitSelector] = useState(false);
+            const [showCollectorModal, setShowCollectorModal] = useState(null);
+            const [collectorName, setCollectorName] = useState('');
+            const [showNoteModal, setShowNoteModal] = useState(null);
+            const [tempNote, setTempNote] = useState('');
+            
+            const [confirmDialog, setConfirmDialog] = useState({ show: false, title: '', message: '', action: null });
+
+            useEffect(() => localStorage.setItem('pharmacy_app_v2', JSON.stringify(indents)), [indents]);
+            useEffect(() => localStorage.setItem('pharmacy_units_v2', JSON.stringify(unitSettings)), [unitSettings]);
+
+            const handleAddIndent = (e) => {
+                e.preventDefault();
+                const now = new Date().toISOString();
+                const newEntry = {
+                    id: Date.now().toString(),
+                    unit: entryUnit,
+                    ward: e.target.ward.value.toUpperCase(),
+                    staff: e.target.staff.value.toUpperCase() || "TIADA NAMA",
+                    type: e.target.type.value,
+                    status: 'PENDING',
+                    created_at: now,
+                    done_at: null,
+                    collected_at: null,
+                    collected_by: null,
+                    note: ""
+                };
+                setIndents([newEntry, ...indents]);
+                setActiveTab('tracker');
+                e.target.reset();
+            };
+
+            const updateStatus = (item, newStatus, collector = null, note = null) => {
+                const now = new Date().toISOString();
+                setIndents(prev => prev.map(i => {
+                    if (i.id !== item.id) return i;
+                    return {
+                        ...i,
+                        status: newStatus,
+                        done_at: newStatus === 'DONE' ? now : i.done_at,
+                        collected_at: newStatus === 'COLLECTED' ? now : i.collected_at,
+                        collected_by: collector !== null ? collector : i.collected_by,
+                        note: note !== null ? note : i.note
+                    };
+                }));
+            };
+
+            const clearCollectedOnly = () => {
+                setIndents(prev => prev.filter(i => i.status !== 'COLLECTED'));
+                setConfirmDialog({ show: false });
+            };
+
+            const clearAllIndents = () => {
+                setIndents([]);
+                setConfirmDialog({ show: false });
+            };
+
+            const filteredIndents = indents
+                .filter(i => {
+                    const matchesUnit = currentUnitFilter === 'SEMUA UNIT' || i.unit === currentUnitFilter;
+                    const matchesSearch = i.ward.includes(searchQuery.toUpperCase()) || i.staff.includes(searchQuery.toUpperCase());
+                    return matchesUnit && matchesSearch;
+                })
+                .sort((a, b) => {
+                    if (a.status === 'COLLECTED' && b.status !== 'COLLECTED') return 1;
+                    if (a.status !== 'COLLECTED' && b.status === 'COLLECTED') return -1;
+                    return new Date(b.created_at) - new Date(a.created_at);
+                });
+
+            return (
+                <div className="flex justify-center items-center min-h-screen bg-slate-100">
+                    <div className="w-full max-w-md h-[100dvh] bg-white shadow-2xl flex flex-col relative overflow-hidden md:h-[850px] md:rounded-[3rem] md:border-[8px] md:border-slate-800">
+                        
+                        {/* Header */}
+                        <div className="p-4 border-b flex justify-between items-center bg-white sticky top-0 z-10 shadow-sm">
+                            <div onClick={() => setShowUnitSelector(true)} className="flex items-center gap-3 cursor-pointer">
+                                <div className="bg-blue-600 p-2.5 rounded-xl text-white shadow-lg"><Icon name="hospital" /></div>
+                                <div>
+                                    <p className="text-[10px] font-black text-blue-600 uppercase tracking-tighter leading-none mb-1">Paparan Unit</p>
+                                    <h1 className="text-sm font-black uppercase italic text-slate-800 flex items-center gap-1">
+                                        {currentUnitFilter} <Icon name="chevronDown" className="w-4 h-4 text-slate-400" />
+                                    </h1>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Search Bar */}
+                        {activeTab === 'tracker' && (
+                            <div className="px-4 py-3 bg-slate-50 border-b animate-in">
+                                <div className="relative">
+                                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon name="search" className="w-4 h-4" /></div>
+                                    <input 
+                                        className="w-full bg-white border border-slate-200 pl-10 pr-4 py-2.5 rounded-xl text-xs font-bold outline-none uppercase shadow-sm focus:border-blue-500 transition-all" 
+                                        placeholder="Cari Wad atau Nama Staf..." 
+                                        value={searchQuery} 
+                                        onChange={(e) => setSearchQuery(e.target.value)} 
+                                    />
+                                    {searchQuery && (
+                                        <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-300 uppercase">Reset</button>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Content Area */}
+                        <div className="flex-1 overflow-y-auto p-3 space-y-3 no-scrollbar bg-slate-50/50">
+                            {activeTab === 'tracker' && (
+                                filteredIndents.length > 0 ? filteredIndents.map(item => (
+                                    <div key={item.id} className={`bg-white p-4 rounded-2xl shadow-sm border-l-4 animate-in transition-all ${item.status === 'DONE' ? 'border-l-green-500 bg-green-50/30' : item.status === 'COLLECTED' ? 'border-l-slate-300 opacity-60 grayscale' : 'border-l-amber-500'}`}>
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div className="flex flex-col gap-0.5">
+                                                <span className={`text-[8px] font-black uppercase tracking-tight ${getUnitColor(item.unit)}`}>{item.unit}</span>
+                                                <span className="text-[9px] font-black bg-blue-100 text-blue-600 px-2 py-0.5 rounded uppercase w-fit">{item.type}</span>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <button onClick={() => { setTempNote(item.note || ''); setShowNoteModal(item); }} className={`p-1 ${item.note ? 'text-red-500' : 'text-slate-200'}`}><Icon name="note" className="w-4 h-4" /></button>
+                                                <button onClick={() => { if(item.status === 'PENDING') updateStatus(item, 'DONE'); else if(item.status === 'DONE') setShowCollectorModal(item); }} className={`text-[10px] font-black px-3 py-1 rounded-lg border uppercase italic transition-all active:scale-95 ${item.status === 'DONE' ? 'bg-green-100 text-green-700 border-green-200' : item.status === 'COLLECTED' ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-amber-100 text-amber-700 border-amber-200'}`}>
+                                                    {item.status}
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="flex justify-between items-end">
+                                            <div>
+                                                <h3 className={`text-xl font-black uppercase italic tracking-tighter leading-none ${getUnitColor(item.unit)}`}>{item.ward}</h3>
+                                                <p className="text-[9px] text-slate-400 font-bold uppercase mt-1">Staf: {item.staff}</p>
+                                            </div>
+                                            <div className="text-right flex flex-col gap-1">
+                                                <div className="flex items-center gap-1 justify-end text-slate-400 text-[9px] font-black uppercase tracking-tighter"><Icon name="clock" className="w-3 h-3" /> In: {formatDateTime(item.created_at)}</div>
+                                                {item.done_at && <div className="flex items-center gap-1 justify-end text-green-600 text-[9px] font-black uppercase tracking-tighter"><Icon name="check" className="w-3 h-3" /> Ready: {formatDateTime(item.done_at)}</div>}
+                                                {item.collected_at && <div className="flex items-center gap-1 justify-end text-slate-500 text-[9px] font-black uppercase tracking-tighter"><Icon name="user" className="w-3 h-3" /> Out: {formatDateTime(item.collected_at)}</div>}
+                                            </div>
+                                        </div>
+                                        {item.collected_by && <div className="mt-2 py-1 px-3 bg-slate-100 rounded-lg text-[10px] font-black text-slate-600 uppercase italic">Diambil oleh: {item.collected_by}</div>}
+                                        {item.note && <div className="mt-2 p-2 bg-red-100 rounded-xl border border-red-200 text-[10px] font-black text-red-700 uppercase italic leading-tight">Nota: {item.note}</div>}
+                                    </div>
+                                )) : (
+                                    <div className="text-center py-20 opacity-20 flex flex-col items-center"><Icon name="list" className="w-16 h-16 mb-2" /><p className="font-black uppercase text-xs">Tiada Indent</p></div>
+                                )
+                            )}
+
+                            {activeTab === 'entry' && (
+                                <div className="p-4 space-y-6 animate-in">
+                                    <h2 className="text-2xl font-black uppercase italic text-slate-800 tracking-tighter">Daftar Indent</h2>
+                                    <form onSubmit={handleAddIndent} className="space-y-4">
+                                        <div>
+                                            <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Unit Pembekal</label>
+                                            <select value={entryUnit} onChange={(e) => setEntryUnit(e.target.value)} className="w-full bg-white border border-slate-200 p-4 rounded-2xl font-black uppercase outline-none shadow-sm">
+                                                {Object.keys(unitSettings).map(u => <option key={u} value={u}>{u}</option>)}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Wad / Unit Pemohon</label>
+                                            <input name="ward" required className="w-full bg-white border border-slate-200 p-4 rounded-2xl font-black uppercase text-lg outline-none focus:border-blue-600 shadow-sm" placeholder="4A / ICUB" />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Kategori Ubat</label>
+                                            <select name="type" className="w-full bg-white border border-slate-200 p-4 rounded-2xl font-black uppercase outline-none shadow-sm">
+                                                {(unitSettings[entryUnit] || []).map(c => <option key={c} value={c}>{c}</option>)}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Nama Staf Wad</label>
+                                            <input name="staff" className="w-full bg-white border border-slate-200 p-4 rounded-2xl font-bold uppercase outline-none focus:border-blue-600 shadow-sm" placeholder="NAMA STAF" />
+                                        </div>
+                                        <button type="submit" className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-sm shadow-xl active:scale-95 transition-all mt-4">Hantar Indent</button>
+                                    </form>
+                                </div>
+                            )}
+
+                            {activeTab === 'settings' && (
+                                <div className="p-4 space-y-6 animate-in pb-10">
+                                    <h2 className="text-2xl font-black uppercase italic text-slate-800 tracking-tighter">Tetapan Unit</h2>
+                                    <div className="space-y-3">
+                                        {Object.keys(unitSettings).map(name => (
+                                            <div key={name} className="bg-white p-4 rounded-2xl border border-slate-100 flex justify-between items-center shadow-sm">
+                                                <div>
+                                                    <p className={`text-sm font-black uppercase italic ${getUnitColor(name)}`}>{name}</p>
+                                                    <p className="text-[9px] text-slate-400 font-bold uppercase">{unitSettings[name].join(', ')}</p>
+                                                </div>
+                                                <button onClick={() => {
+                                                    if(Object.keys(unitSettings).length > 1) {
+                                                        setConfirmDialog({
+                                                            show: true,
+                                                            title: 'PADAM UNIT?',
+                                                            message: `Adakah anda pasti mahu memadam unit ${name}?`,
+                                                            action: () => {
+                                                                const n = {...unitSettings}; delete n[name]; setUnitSettings(n);
+                                                                setConfirmDialog({ show: false });
+                                                            }
+                                                        });
+                                                    }
+                                                }} className="p-2 text-slate-200 hover:text-red-500 transition-colors"><Icon name="trash" className="w-4 h-4" /></button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="bg-blue-50 p-5 rounded-3xl border border-blue-100 space-y-3">
+                                        <p className="text-[10px] font-black uppercase text-blue-600 text-center">Tambah Unit Baru</p>
+                                        <input id="newU" className="w-full p-3 rounded-xl border-none font-bold uppercase text-xs shadow-sm outline-none" placeholder="NAMA UNIT" />
+                                        <textarea id="newC" className="w-full p-3 rounded-xl border-none font-bold uppercase text-[10px] shadow-sm outline-none" placeholder="KATEGORI (ASINGKAN DENGAN KOMA)" rows="2" />
+                                        <button onClick={() => {
+                                            const u = document.getElementById('newU').value;
+                                            const c = document.getElementById('newC').value;
+                                            if(u && c) {
+                                                setUnitSettings({...unitSettings, [u]: c.split(',').map(x => x.trim())});
+                                                document.getElementById('newU').value = '';
+                                                document.getElementById('newC').value = '';
+                                            }
+                                        }} className="w-full bg-blue-600 text-white py-3 rounded-xl font-black uppercase text-[10px] shadow-lg active:scale-95">Tambah</button>
+                                    </div>
+                                    
+                                    <div className="space-y-3 pt-4 border-t border-slate-200">
+                                        <h3 className="text-[10px] font-black uppercase text-slate-400 ml-1">Pengurusan Rekod</h3>
+                                        
+                                        <button 
+                                            onClick={() => {
+                                                setConfirmDialog({
+                                                    show: true,
+                                                    title: 'PADAM REKOD SELESAI?',
+                                                    message: 'Semua rekod berstatus "COLLECTED" akan dipadam selamanya.',
+                                                    action: clearCollectedOnly
+                                                });
+                                            }} 
+                                            className="w-full bg-white text-amber-600 p-4 rounded-2xl font-black uppercase text-[10px] border border-amber-100 shadow-sm flex items-center justify-center gap-2 active:scale-95"
+                                        >
+                                            <Icon name="trash" className="w-3 h-3" /> Padam Rekod Selesai (Collected)
+                                        </button>
+
+                                        <button 
+                                            onClick={() => {
+                                                setConfirmDialog({
+                                                    show: true,
+                                                    title: 'KOSONGKAN SEMUA?',
+                                                    message: 'AWAS: Ini akan memadam SEMUA rekod termasuk yang belum siap!',
+                                                    action: clearAllIndents
+                                                });
+                                            }} 
+                                            className="w-full bg-red-50 text-red-600 p-4 rounded-2xl font-black uppercase text-[10px] border border-red-100 flex items-center justify-center gap-2 active:scale-95"
+                                        >
+                                            <Icon name="clean" className="w-3 h-3" /> Bersihkan Semua Rekod Indent
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Navigation */}
+                        <div className="h-20 bg-white border-t flex justify-around items-center px-6 pb-6 sticky bottom-0 z-10">
+                            <button onClick={() => setActiveTab('tracker')} className={`flex flex-col items-center gap-1 ${activeTab === 'tracker' ? 'text-blue-600 scale-110 font-black' : 'text-slate-300'}`}><Icon name="list" /><span className="text-[9px] font-black uppercase">STATUS</span></button>
+                            <button onClick={() => setActiveTab('entry')} className="bg-blue-600 text-white p-4 rounded-2xl shadow-xl -mt-10 active:scale-90 border-4 border-white"><Icon name="plus" /></button>
+                            <button onClick={() => setActiveTab('settings')} className={`flex flex-col items-center gap-1 ${activeTab === 'settings' ? 'text-blue-600 scale-110 font-black' : 'text-slate-300'}`}><Icon name="settings" /><span className="text-[9px] font-black uppercase">SETTING</span></button>
+                        </div>
+
+                        {/* Confirmation Dialog Modal */}
+                        {confirmDialog.show && (
+                            <div className="absolute inset-0 bg-slate-900/60 z-[100] flex items-center justify-center p-6 backdrop-blur-sm animate-in">
+                                <div className="bg-white w-full rounded-3xl p-6 shadow-2xl border-t-8 border-amber-500">
+                                    <div className="flex justify-center mb-4 text-amber-500"><Icon name="alert" className="w-12 h-12" /></div>
+                                    <h3 className="font-black uppercase text-slate-800 text-center text-lg mb-2 italic tracking-tight">{confirmDialog.title}</h3>
+                                    <p className="text-[11px] font-bold text-slate-400 text-center uppercase leading-tight mb-6">{confirmDialog.message}</p>
+                                    <div className="flex gap-2">
+                                        <button onClick={() => setConfirmDialog({ show: false })} className="flex-1 font-black text-slate-300 uppercase text-[10px] py-3">Batal</button>
+                                        <button onClick={confirmDialog.action} className="flex-[2] bg-slate-800 text-white py-3 rounded-xl font-black uppercase text-[10px] shadow-lg active:bg-red-600">Sahkan</button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Unit Selector Modal */}
+                        {showUnitSelector && (
+                            <div className="absolute inset-0 bg-slate-900/60 z-50 flex items-end p-4 backdrop-blur-sm animate-in">
+                                <div className="bg-white w-full rounded-[2.5rem] p-6 shadow-2xl">
+                                    <h3 className="font-black uppercase text-[10px] text-slate-400 mb-4 px-2 tracking-widest">Pilih Paparan Unit</h3>
+                                    <div className="space-y-2 max-h-64 overflow-y-auto no-scrollbar">
+                                        <button onClick={() => { setCurrentUnitFilter('SEMUA UNIT'); setShowUnitSelector(false); }} className={`w-full p-4 rounded-2xl font-black uppercase text-xs text-left ${currentUnitFilter === 'SEMUA UNIT' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-50 text-slate-500'}`}>Tunjukkan Semua Unit</button>
+                                        <div className="border-t border-slate-100 my-2"></div>
+                                        {Object.keys(unitSettings).map(u => (
+                                            <button key={u} onClick={() => { setCurrentUnitFilter(u); setShowUnitSelector(false); }} className={`w-full p-4 rounded-2xl font-black uppercase text-xs text-left ${currentUnitFilter === u ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-50 text-slate-500'}`}>{u}</button>
+                                        ))}
+                                    </div>
+                                    <button onClick={() => setShowUnitSelector(false)} className="w-full mt-6 text-slate-300 font-bold uppercase text-[10px]">Tutup</button>
+                                </div>
+                            </div>
+                        )}
+
+                        {showNoteModal && (
+                            <div className="absolute inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-6 backdrop-blur-sm animate-in">
+                                <div className="bg-white w-full rounded-3xl p-6 shadow-2xl">
+                                    <h3 className="font-black uppercase text-red-600 mb-4 flex items-center gap-2 italic"><Icon name="note" /> Nota</h3>
+                                    <textarea rows="3" autoFocus className="w-full p-4 bg-red-50 border border-red-100 rounded-xl font-bold uppercase mb-4 outline-none text-sm" value={tempNote} onChange={(e) => setTempNote(e.target.value)} />
+                                    <div className="flex gap-2">
+                                        <button onClick={() => setShowNoteModal(null)} className="flex-1 font-black text-slate-300 uppercase text-[10px]">Batal</button>
+                                        <button onClick={() => { updateStatus(showNoteModal, showNoteModal.status, null, tempNote.toUpperCase()); setShowNoteModal(null); }} className="flex-[2] bg-red-600 text-white py-3 rounded-xl font-black uppercase text-[10px] shadow-lg">Simpan</button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {showCollectorModal && (
+                            <div className="absolute inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-6 backdrop-blur-sm animate-in">
+                                <div className="bg-white w-full rounded-3xl p-6 shadow-2xl">
+                                    <h3 className="font-black uppercase text-purple-600 mb-4 flex items-center gap-2 italic"><Icon name="user" /> Pengambil</h3>
+                                    <input autoFocus className="w-full p-4 bg-slate-50 border border-slate-100 rounded-xl font-black uppercase mb-4 outline-none" placeholder="NAMA STAF PENGAMBIL" value={collectorName} onChange={(e) => setCollectorName(e.target.value)} />
+                                    <div className="flex gap-2">
+                                        <button onClick={() => setShowCollectorModal(null)} className="flex-1 font-black text-slate-300 uppercase text-[10px]">Batal</button>
+                                        <button onClick={() => { if(!collectorName) return; updateStatus(showCollectorModal, 'COLLECTED', collectorName.toUpperCase()); setShowCollectorModal(null); setCollectorName(''); }} className="flex-[2] bg-purple-600 text-white py-3 rounded-xl font-black uppercase text-[10px] shadow-lg">Sahkan</button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
